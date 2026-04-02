@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuộc thi Trắc nghiệm Quyền và Nghĩa vụ học tập</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&display=swap');
+        
+        body { 
+            font-family: 'Lexend', sans-serif;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .option-btn:not(:disabled):hover {
+            transform: scale(1.02);
+            background: rgba(59, 130, 246, 0.1);
+            border-color: #3b82f6;
+        }
+
+        .option-label {
+            background: rgba(255, 255, 255, 0.1);
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            margin-right: 15px;
+            font-weight: 700;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .wrong-shake { animation: shake 0.4s ease-in-out; }
+
+        .correct-glow {
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
+            border-color: #22c55e !important;
+            background: rgba(34, 197, 94, 0.15) !important;
+        }
+
+        .wrong-glow {
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+            border-color: #ef4444 !important;
+            background: rgba(239, 68, 68, 0.15) !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="main-container" class="max-w-3xl w-full">
+        <!-- Dashboard info -->
+        <div class="flex justify-between items-end mb-6 px-2">
+            <div>
+                <h1 class="text-3xl font-bold text-white mb-1 tracking-tight">ĐẤU TRƯỜNG <span class="text-blue-400">TRI THỨC</span></h1>
+                <p class="text-slate-400 text-sm uppercase tracking-widest font-semibold">Chủ đề: Quyền & Nghĩa vụ học tập</p>
+            </div>
+            <div id="timer-box" class="glass-card px-6 py-3 rounded-2xl border-blue-500/30 border flex flex-col items-center">
+                <span class="text-[10px] text-blue-400 font-bold uppercase mb-1">Thời gian còn lại</span>
+                <span id="timer" class="text-2xl font-mono font-black text-white">10:00</span>
+            </div>
+        </div>
+
+        <div id="quiz-card" class="glass-card rounded-[2rem] p-8 md:p-10 shadow-2xl relative overflow-hidden animate__animated animate__fadeIn">
+            <!-- Decorative circle -->
+            <div class="absolute -top-20 -right-20 w-40 h-40 bg-blue-600/10 rounded-full blur-3xl"></div>
+
+            <!-- Progress -->
+            <div class="mb-10">
+                <div class="flex justify-between items-center mb-3">
+                    <span id="question-count" class="text-blue-400 font-bold text-sm">CÂU HỎI 1/10</span>
+                    <span id="percentage" class="text-slate-500 text-xs font-bold">10%</span>
+                </div>
+                <div class="w-full bg-white/5 h-2.5 rounded-full overflow-hidden border border-white/5">
+                    <div id="progress-bar" class="bg-gradient-to-r from-blue-600 to-cyan-400 h-full transition-all duration-500 ease-out" style="width: 10%"></div>
+                </div>
+            </div>
+
+            <!-- Question content -->
+            <div id="question-content">
+                <h2 id="question-text" class="text-xl md:text-2xl text-white font-semibold leading-snug mb-10 min-h-[80px]">
+                    Đang thiết lập thử thách...
+                </h2>
+
+                <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Options injected here -->
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div id="result-screen" class="hidden text-center py-6 animate__animated animate__zoomIn">
+                <div class="w-24 h-24 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-6 border border-blue-500/30">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                    </svg>
+                </div>
+                <h2 class="text-3xl font-black text-white mb-2 uppercase tracking-tight">KẾT THÚC CUỘC THI</h2>
+                <p class="text-slate-400 mb-8">Bạn đã xuất sắc hoàn thành tất cả câu hỏi tri thức.</p>
+                
+                <div class="flex justify-center gap-8 mb-6">
+                    <div class="text-center">
+                        <div class="text-slate-500 text-[10px] font-bold uppercase mb-1 tracking-widest">Điểm số</div>
+                        <div class="text-5xl font-black text-blue-400"><span id="final-score">0</span>/<span id="total-questions">0</span></div>
+                    </div>
+                    <div class="w-[1px] bg-white/10"></div>
+                    <div class="text-center">
+                        <div class="text-slate-500 text-[10px] font-bold uppercase mb-1 tracking-widest">Tỉ lệ</div>
+                        <div class="text-5xl font-black text-emerald-400"><span id="final-percent">0</span>%</div>
+                    </div>
+                </div>
+
+                <div class="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4 mb-8 text-sm text-blue-200">
+                    <p>💡 <strong>Kết quả:</strong> Hệ thống đã tự động chấm điểm dựa trên các đáp án bạn đã chọn.</p>
+                </div>
+                
+                <button onclick="location.reload()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-5 rounded-2xl shadow-lg shadow-blue-600/20 transition-all flex items-center justify-center gap-3 active:scale-[0.98]">
+                    <span>THỬ SỨC LẠI</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "Mọi công dân đều có quyền học tập không hạn chế, từ bậc Giáo dục tiểu học đến Đại học và sau Đại học là nội dung của?",
+                options: ["Quyền học tập", "Nghĩa vụ học tập", "Sở thích học tập", "Quy định học tập"],
+                correct: 0
+            },
+            {
+                q: "Học tập là quyền và ... của mỗi công dân.",
+                options: ["Sở thích", "Nhu cầu", "Nghĩa vụ", "Mong muốn"],
+                correct: 2
+            },
+            {
+                q: "Công dân có thể học bằng nhiều hình thức khác nhau và học ở các loại hình trường lớp khác nhau là nội dung quyền?",
+                options: ["Học không hạn chế", "Học bất cứ nơi nào", "Học bất cứ lúc nào", "Học thường xuyên, học suốt đời"],
+                correct: 3
+            },
+            {
+                q: "Việc nhà nước thực hiện phổ cập giáo dục tiểu học thể hiện điều gì?",
+                options: ["Sự bắt buộc", "Công bằng xã hội trong giáo dục", "Sự áp đặt", "Quyền lợi của nhà nước"],
+                correct: 1
+            },
+            {
+                q: "Quyền học tập của công dân được quy định rõ nhất trong văn bản luật nào?",
+                options: ["Luật Giao thông", "Hiến pháp và Luật Giáo dục", "Luật Hình sự", "Luật Đất đai"],
+                correct: 1
+            },
+            {
+                q: "Trẻ em có hoàn cảnh khó khăn có được hưởng quyền học tập không?",
+                options: ["Không được học", "Chỉ được học hết tiểu học", "Được Nhà nước và xã hội tạo điều kiện để học tập", "Phải tự túc hoàn toàn"],
+                correct: 2
+            },
+            {
+                q: "Việc học tập giúp chúng ta trở thành người như thế nào?",
+                options: ["Người có ích cho xã hội", "Người chỉ biết kiếm tiền", "Người thích thể hiện", "Người có quyền lực"],
+                correct: 0
+            },
+            {
+                q: "Công dân có quyền học bất cứ ngành nghề nào phù hợp với năng khiếu, khả năng và điều kiện của mình là nội dung quyền?",
+                options: ["Học không hạn chế", "Học thường xuyên", "Học các bậc học", "Học bất cứ ngành, nghề nào"],
+                correct: 3
+            },
+            {
+                q: "Hành vi nào sau đây vi phạm quyền học tập?",
+                options: ["Đi học đúng giờ", "Giúp đỡ bạn cùng tiến", "Cản trở người khác đi học", "Tham gia các kỳ thi"],
+                correct: 2
+            },
+            {
+                q: "Nghĩa vụ của học sinh khi đi học là gì?",
+                options: ["Chỉ cần đóng học phí", "Chuyên cần, học tập và rèn luyện đạo đức", "Đi học để đối phó với cha mẹ", "Làm bài tập thay cho bạn"],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let timeLeft = 600;
+        let timerInterval;
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playTone(freq, duration, type = 'sine') {
+            try {
+                initAudio();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                oscillator.type = type;
+                oscillator.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.log("Audio play blocked");
+            }
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                const timerEl = document.getElementById('timer');
+                timerEl.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+                
+                if (timeLeft < 60) timerEl.classList.add('text-red-500');
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    finishQuiz();
+                }
+            }, 1000);
+        }
+
+        function loadQuestion() {
+            if (currentQuestion >= questions.length) {
+                finishQuiz();
+                return;
+            }
+
+            const q = questions[currentQuestion];
+            const qCountEl = document.getElementById('question-count');
+            const qTextEl = document.getElementById('question-text');
+            const progBar = document.getElementById('progress-bar');
+            const percentEl = document.getElementById('percentage');
+
+            qCountEl.textContent = `CÂU HỎI ${currentQuestion + 1}/${questions.length}`;
+            qTextEl.textContent = q.q;
+            
+            const prog = ((currentQuestion + 1) / questions.length) * 100;
+            progBar.style.width = `${prog}%`;
+            percentEl.textContent = `${Math.round(prog)}%`;
+
+            const container = document.getElementById('options-grid');
+            container.innerHTML = '';
+            const labels = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn flex items-center p-5 rounded-2xl border-2 border-white/10 text-white text-left glass-card";
+                btn.innerHTML = `
+                    <span class="option-label text-blue-400">${labels[index]}</span>
+                    <span class="flex-1 text-sm md:text-base font-medium">${opt}</span>
+                `;
+                btn.onclick = () => checkAnswer(index);
+                container.appendChild(btn);
+            });
+
+            qTextEl.classList.remove('animate__fadeInUp');
+            void qTextEl.offsetWidth; 
+            qTextEl.classList.add('animate__animated', 'animate__fadeInUp');
+        }
+
+        function checkAnswer(index) {
+            const correct = questions[currentQuestion].correct;
+            const buttons = document.querySelectorAll('.option-btn');
+            const card = document.getElementById('quiz-card');
+            
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (index === correct) {
+                score++;
+                buttons[index].classList.add('correct-glow');
+                playTone(880, 0.2);
+            } else {
+                buttons[index].classList.add('wrong-glow');
+                buttons[correct].classList.add('correct-glow');
+                card.classList.add('wrong-shake');
+                playTone(150, 0.4, 'triangle');
+                setTimeout(() => card.classList.remove('wrong-shake'), 400);
+            }
+
+            setTimeout(() => {
+                currentQuestion++;
+                loadQuestion();
+            }, 1200);
+        }
+
+        function finishQuiz() {
+            clearInterval(timerInterval);
+            document.getElementById('question-content').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('total-questions').textContent = questions.length;
+            document.getElementById('final-percent').textContent = Math.round((score / questions.length) * 100);
+            playTone(440, 0.5);
+        }
+
+        window.onload = () => {
+            startTimer();
+            loadQuestion();
+        };
+    </script>
+</body>
+</html>
